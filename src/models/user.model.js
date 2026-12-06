@@ -58,10 +58,10 @@ userSchema.pre("save", async function (next) {
 });
 
 userSchema.methods.isPasswordCorrect = async function (password) {
-  return bcrypt.compare(password, this.password);
+  return await bcrypt.compare(password, this.password);
 };
 
-user.methods.generateAccessToken = function () {
+userSchema.methods.generateAccessToken = function () {
   return jwt.sign(
     {
       _Id: this._id,
@@ -74,7 +74,7 @@ user.methods.generateAccessToken = function () {
   );
 };
 
-user.methods.generateRefreshToken = function () {
+userSchema.methods.generateRefreshToken = function () {
   return jwt.sign(
     { _Id: this._id, email: this.email },
     process.env.REFRESH_TOKEN_SECRET,
