@@ -1,0 +1,65 @@
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { User } from "../models/user.model.js";
+import { uploadOnCloudinary } from "../utils/cloudinary.js";
+import { apiError } from "../utils/apiError.js";
+import { apiResponse } from "../utils/apiResponse.js";
+
+const registerUser = asyncHandler(async (req, res) => {
+  const { email, username, fullName, password } = req.body;
+
+  if (
+    [email, username, fullName, password].some(
+      (field) => !field || field.trim() === ""
+    )
+  ) {
+    throw new Error(400, "All fields are required");
+  }
+
+  const existingUser = await User.findOne({
+    $or: [{ email }, { username }, { fullName }],
+  });
+
+  if (existingUser) {
+    throw new apiError(
+      409,
+      "User with the same email, username, or full name already exists"
+    );
+  }
+
+  const avatarFilePath = req.files?.avatar?.[0]?.path;
+  const coverImageFilePath = req.files?.coverImage?.[0]?.path;
+
+  if (!avatarFilePath) {
+    throw new apiError(400, "Avatar and cover image are required");
+  }
+
+  const avatar = await uploadOnCloudinary(avatarFilePath);
+  const coverImage = await uploadOnCloudinary(coverImageFilePath);
+
+  if (!avatar) {
+    throw new apiError(400, "Avatar and cover image are required");
+  }
+
+  const user = await User.create({
+    email,
+    username,
+    fullName,
+    avatar: avatar.url,
+    coverImage: coverImage?.url || "",
+    password,
+  });
+
+  const createdUser = await User.findById(user._id).select(
+    "-password -refreshToken"
+  );
+
+  if (!createdUser) {
+    throw new apiError(500, "Something went wrong while creating the user");
+  }
+
+  return res
+    .status(200)
+    .Json(new apiResponse(201, "User registered successfully", createdUser));
+});
+
+export { registerUser };
