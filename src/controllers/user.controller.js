@@ -12,7 +12,7 @@ const registerUser = asyncHandler(async (req, res) => {
       (field) => !field || field.trim() === ""
     )
   ) {
-    throw new Error(400, "All fields are required");
+    throw new apiError(400, "All fields are required");
   }
 
   const existingUser = await User.findOne({
@@ -26,7 +26,7 @@ const registerUser = asyncHandler(async (req, res) => {
     );
   }
 
-  const avatarFilePath = req.files?.avatar?.[0]?.path;
+  const avatarFilePath = await req.files?.avatar?.[0]?.path;
   // const coverImageFilePath = req.files?.coverImage?.[0]?.path;
 
   let coverImageFilePath;
@@ -35,7 +35,7 @@ const registerUser = asyncHandler(async (req, res) => {
     Array.isArray(req.files.coverImage) &&
     req.files.coverImage.length > 0
   ) {
-    coverImageFilePath = req.files.coverImage[0].path;
+    coverImageFilePath = await req.files.coverImage[0].path;
   }
 
   if (!avatarFilePath) {
@@ -46,7 +46,7 @@ const registerUser = asyncHandler(async (req, res) => {
   const coverImage = await uploadOnCloudinary(coverImageFilePath);
 
   if (!avatar) {
-    throw new apiError(400, "Avatar and cover image are required");
+    throw new apiError(500, "Something went wrong while uploading the avatar");
   }
 
   const user = await User.create({
@@ -68,7 +68,7 @@ const registerUser = asyncHandler(async (req, res) => {
 
   return res
     .status(200)
-    .Json(new apiResponse(201, "User registered successfully", createdUser));
+    .json(new apiResponse(201, "User registered successfully", createdUser));
 });
 
 export { registerUser };

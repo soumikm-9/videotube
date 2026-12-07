@@ -1,9 +1,14 @@
 import { v2 as cloudinary } from "cloudinary";
 import fs from "fs";
+import dotenv from "dotenv";
+
+dotenv.config({
+  path: "./.env",
+});
 
 cloudinary.config({
-  cloud_name: process.envCLOUDINARY_CLOUD_NAME,
-  api_key: process.envCCLOUDINARY_API_KEY,
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
@@ -17,11 +22,11 @@ const uploadOnCloudinary = async (localFilePath) => {
     });
 
     //File uploaded successfully
-    console.log("File uploaded to Cloudinary:", respone.url);
+    //console.log("File uploaded to Cloudinary:", response.url);
     return response;
   } catch (error) {
     fs.unlinkSync(localFilePath); // Delete the local file if upload fails
-    return null;
+    throw error;
   }
 };
 
