@@ -9,7 +9,7 @@ dotenv.config({
 connectDB()
   .then(() => {
     app.listen(process.env.PORT || 8000, () => {
-      console.log(`Server is listening on https://localhost:${process.env.PORT || 8000}`);
+      console.log(`Server is listening on http://localhost:${process.env.PORT || 8000}`);
     });
   })
   .catch((err) => {
