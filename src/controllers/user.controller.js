@@ -51,7 +51,7 @@ const registerUser = asyncHandler(async (req, res) => {
 
   const user = await User.create({
     email,
-    username,
+    username: username.toLowerCase().trim(),
     fullName,
     avatar: avatar.url,
     coverImage: coverImage?.url || "",
