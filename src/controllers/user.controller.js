@@ -27,7 +27,16 @@ const registerUser = asyncHandler(async (req, res) => {
   }
 
   const avatarFilePath = req.files?.avatar?.[0]?.path;
-  const coverImageFilePath = req.files?.coverImage?.[0]?.path;
+  // const coverImageFilePath = req.files?.coverImage?.[0]?.path;
+
+  let coverImageFilePath;
+  if (
+    req.files &&
+    Array.isArray(req.files.coverImage) &&
+    req.files.coverImage.length > 0
+  ) {
+    coverImageFilePath = req.files.coverImage[0].path;
+  }
 
   if (!avatarFilePath) {
     throw new apiError(400, "Avatar and cover image are required");
