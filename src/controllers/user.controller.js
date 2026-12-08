@@ -133,4 +133,52 @@ const loginUser = asyncHandler(async (req, res) => {
     );
 });
 
-export { registerUser, loginUser };
+/*
+const logoutUser = asyncHandler(async (req, res) => {
+  const { refreshToken } = req.cookies;
+
+  if (!refreshToken) {
+    throw new apiError(400, "Refresh token is required");
+  }
+
+  const user = await User.findOne({ refreshToken });
+
+  if (!user) {
+    throw new apiError(404, "User not found");
+  }
+
+  await User.findByIdAndUpdate(user._id, { refreshToken: "" });
+
+  const options = {
+    httpOnly: true,
+    secure: true,
+  };
+
+  return res
+    .status(200)
+    .cookie("accessToken", "", options)
+    .cookie("refreshToken", "", options)
+    .json(new apiResponse(200, "User logged out successfully", {}));
+});
+*/
+
+const logoutUser = asyncHandler(async (req, res) => {
+  await User.findByIdAndUpdate(
+    req.user._id,
+    { $unset: { refreshToken: 1 } },
+    { new: true }
+  );
+
+  const options = {
+    httpOnly: true,
+    secure: true,
+  };
+
+  return res
+    .status(200)
+    .clearCookie("accessToken", options)
+    .clearCookie("refreshToken", options)
+    .json(new apiResponse(200, "User logged out successfully"));
+});
+
+export { registerUser, loginUser, logoutUser };
