@@ -248,10 +248,17 @@ const chageCurrentPassword = asyncHandler(async (req, res) => {
     .json(new apiResponse(200, "Password changed successfully"));
 });
 
+const getCurrentUser = asyncHandler(async (req, res) => {
+  res
+    .status(200)
+    .json(new apiResponse(201, req.user, "Current user fetched successfully"));
+});
+
 export {
   registerUser,
   loginUser,
   logoutUser,
   refreshaccessToken,
   chageCurrentPassword,
+  getCurrentUser,
 };
