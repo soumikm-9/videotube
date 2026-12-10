@@ -279,6 +279,30 @@ const updateAccountDetails = asyncHandler(async (req, res) => {
     .json(new apiResponse(201, user, "Account details updated successfully"));
 });
 
+const updateUserAvatar = asyncHandler(async (req, res) => {
+  const avatarLocalPath = req.file?.path;
+
+  if (!avatarLocalPath) {
+    throw new apiError(400, "Avatar file not uploaded");
+  }
+
+  const uploadedAvatar = await uploadOnCloudinary(avatarLocalPath);
+
+  if (!uploadedAvatar.url) {
+    throw new apiError(500, "Something went wrong while uploading the avatar");
+  }
+
+  await User.findByIdAndUpdate(
+    req.user?._id,
+    { $set: { avatar: uploadedAvatar.url } },
+    { new: true }
+  ).select("-password");
+
+  return res
+    .status(200)
+    .json(new apiResponse(201, user, "Avatar updated successfully"));
+});
+
 export {
   registerUser,
   loginUser,
@@ -286,5 +310,5 @@ export {
   refreshaccessToken,
   chageCurrentPassword,
   getCurrentUser,
-  updateAccountDetails
+  updateAccountDetails,
 };
