@@ -303,6 +303,33 @@ const updateUserAvatar = asyncHandler(async (req, res) => {
     .json(new apiResponse(201, user, "Avatar updated successfully"));
 });
 
+const updateUserCoverImage = asyncHandler(async (req, res) => {
+  const coverImageLocalPath = req.file?.path;
+
+  if (!coverImageLocalPath) {
+    throw new apiError(400, "Cover image file not uploaded");
+  }
+
+  const uploadedcoverImage = await uploadOnCloudinary(avatarLocalPath);
+
+  if (!uploadedcoverImage.url) {
+    throw new apiError(
+      500,
+      "Something went wrong while uploading the cover image"
+    );
+  }
+
+  const user = await User.findByIdAndUpdate(
+    req.user?._id,
+    { $set: { coverImage: uploadedcoverImage.url } },
+    { new: true }
+  ).select("-password");
+
+  return res
+    .status(200)
+    .json(new apiResponse(201, user, "Cover Image updated successfully"));
+});
+
 export {
   registerUser,
   loginUser,
@@ -311,4 +338,6 @@ export {
   chageCurrentPassword,
   getCurrentUser,
   updateAccountDetails,
+  updateUserAvatar,
+  updateUserCoverImage,
 };
