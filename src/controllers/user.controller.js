@@ -1,6 +1,9 @@
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { User } from "../models/user.model.js";
-import { uploadOnCloudinary } from "../utils/cloudinary.js";
+import {
+  uploadOnCloudinary,
+  deleteFromCloudinary,
+} from "../utils/cloudinary.js";
 import { apiError } from "../utils/apiError.js";
 import { apiResponse } from "../utils/apiResponse.js";
 import jwt from "jsonwebtoken";
@@ -279,24 +282,43 @@ const updateAccountDetails = asyncHandler(async (req, res) => {
     .json(new apiResponse(201, user, "Account details updated successfully"));
 });
 
-const updateUserAvatar = asyncHandler(async (req, res) => {
-  const avatarLocalPath = req.file?.path;
+const updateUserImage = async (req, field, label) => {
+  const localFilePath = req.file?.path;
 
-  if (!avatarLocalPath) {
-    throw new apiError(400, "Avatar file not uploaded");
+  if (!localFilePath) {
+    throw new apiError(400, `${label} file not uploaded`);
   }
 
-  const uploadedAvatar = await uploadOnCloudinary(avatarLocalPath);
+  const oldImageUrl = req.user?.[field];
+  const uploadedImage = await uploadOnCloudinary(localFilePath);
 
-  if (!uploadedAvatar.url) {
-    throw new apiError(500, "Something went wrong while uploading the avatar");
+  if (!uploadedImage?.url) {
+    throw new apiError(
+      500,
+      `Something went wrong while uploading the ${label.toLowerCase()}`
+    );
   }
 
-  await User.findByIdAndUpdate(
+  const user = await User.findByIdAndUpdate(
     req.user?._id,
-    { $set: { avatar: uploadedAvatar.url } },
+    { $set: { [field]: uploadedImage.url } },
     { new: true }
   ).select("-password");
+
+  if (!user) {
+    throw new apiError(404, "User not found");
+  }
+
+  // Delete the previous asset only after the new URL is persisted.
+  if (oldImageUrl && oldImageUrl !== uploadedImage.url) {
+    await deleteFromCloudinary(oldImageUrl);
+  }
+
+  return user;
+};
+
+const updateUserAvatar = asyncHandler(async (req, res) => {
+  const user = await updateUserImage(req, "avatar", "Avatar");
 
   return res
     .status(200)
@@ -304,26 +326,7 @@ const updateUserAvatar = asyncHandler(async (req, res) => {
 });
 
 const updateUserCoverImage = asyncHandler(async (req, res) => {
-  const coverImageLocalPath = req.file?.path;
-
-  if (!coverImageLocalPath) {
-    throw new apiError(400, "Cover image file not uploaded");
-  }
-
-  const uploadedcoverImage = await uploadOnCloudinary(avatarLocalPath);
-
-  if (!uploadedcoverImage.url) {
-    throw new apiError(
-      500,
-      "Something went wrong while uploading the cover image"
-    );
-  }
-
-  const user = await User.findByIdAndUpdate(
-    req.user?._id,
-    { $set: { coverImage: uploadedcoverImage.url } },
-    { new: true }
-  ).select("-password");
+  const user = await updateUserImage(req, "coverImage", "Cover image");
 
   return res
     .status(200)

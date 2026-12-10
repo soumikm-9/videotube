@@ -30,4 +30,34 @@ const uploadOnCloudinary = async (localFilePath) => {
   }
 };
 
-export { uploadOnCloudinary };
+const extractPublicIdFromUrl = (imageUrl) => {
+  if (!imageUrl || typeof imageUrl !== "string") return null;
+
+  const uploadMarker = "/upload/";
+  const uploadIndex = imageUrl.indexOf(uploadMarker);
+  if (uploadIndex === -1) return null;
+
+  const pathAfterUpload = imageUrl
+    .slice(uploadIndex + uploadMarker.length)
+    .split(/[?#]/)[0]
+    .replace(/^(?:.*\/)?v\d+\//, "");
+
+  return pathAfterUpload.replace(/\.[^/.]+$/, "") || null;
+};
+
+const deleteFromCloudinary = async (imageUrl) => {
+  try {
+    const publicId = extractPublicIdFromUrl(imageUrl);
+    if (!publicId) return null;
+
+    return await cloudinary.uploader.destroy(publicId);
+  } catch (error) {
+    console.error(
+      "Failed to delete image from Cloudinary:",
+      error?.message || error
+    );
+    return null;
+  }
+};
+
+export { uploadOnCloudinary, deleteFromCloudinary, extractPublicIdFromUrl };
