@@ -3,11 +3,11 @@ import mongoose, { Schema } from "mongoose";
 const subscriptionSchema = new Schema(
   {
     subscriber: {
-      type: Schema.Types.objectId,
+      type: Schema.Types.ObjectId,
       ref: "User",
     },
     channel: {
-      type: Schema.Types.objectId,
+      type: Schema.Types.ObjectId,
       ref: "User",
     },
   },
