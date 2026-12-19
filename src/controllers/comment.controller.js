@@ -73,4 +73,4 @@ const getVideoComment = asyncHandler(async (req, res) => {
     .json(new apiResponse(200, comments, "Comment fetched successfully"));
 });
 
-export {getVideoComment}
+export { getVideoComment };
