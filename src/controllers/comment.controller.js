@@ -4,6 +4,7 @@ import { apiResponse } from "../utils/apiResponse.js";
 import mongoose from "mongoose";
 import { Comment } from "../models/comment.model.js";
 import { Video } from "../models/video.model.js";
+import { Like } from "../models/like.model.js";
 
 const getVideoComment = asyncHandler(async (req, res) => {
   // get comment for a video
@@ -132,4 +133,29 @@ const editComment = asyncHandler(async (req, res) => {
     .json(new apiResponse(200, comment, "Comment updated successfully"));
 });
 
-export { getVideoComment, addComment, editComment };
+const deleteComment = asyncHandler(async (req, res) => {
+  //delete a comment
+  const { commentId } = req.params;
+
+  if (!mongoose.isValidObjectId(commentId)) {
+    throw new apiError(400, "Invalid comment id");
+  }
+
+  const comment = await Comment.findById(commentId);
+  if (!comment) {
+    throw new apiError(404, "Comment not found");
+  }
+
+  if (comment.owner?.toString() !== req.user?._id?.toString()) {
+    throw new apiError(403, "You are not authorized to delete this comment");
+  }
+
+  await comment.deleteOne();
+  await Like.deleteMany({ comment: commentId });
+
+  return res
+    .status(200)
+    .json(new apiResponse(200, {}, "Comment deleted successfully"));
+});
+
+export { getVideoComment, addComment, editComment, deleteComment };
