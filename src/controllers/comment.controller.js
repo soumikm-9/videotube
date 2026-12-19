@@ -3,6 +3,7 @@ import { apiError } from "../utils/apiError.js";
 import { apiResponse } from "../utils/apiResponse.js";
 import mongoose from "mongoose";
 import { Comment } from "../models/comment.model.js";
+import { Video } from "../models/video.model.js";
 
 const getVideoComment = asyncHandler(async (req, res) => {
   // get comment for a video
@@ -73,4 +74,33 @@ const getVideoComment = asyncHandler(async (req, res) => {
     .json(new apiResponse(200, comments, "Comment fetched successfully"));
 });
 
-export { getVideoComment };
+const addComment = asyncHandler(async (req, res) => {
+  //add comment to video
+  const { videoId } = req.params;
+  const { content } = req.body;
+
+  if (!mongoose.isValidObjectId(videoId)) {
+    throw new apiError(400, "Invalid video id");
+  }
+
+  if (!(content || content.trim() === "")) {
+    throw new apiError(400, "Comment is required");
+  }
+
+  const video = await Video.exists({ _id: videoId });
+  if (!video) {
+    throw new apiError(404, "Video not found");
+  }
+
+  const comment = await Comment.create({
+    content: content.trim(),
+    video: videoId,
+    owner: req.user?._id,
+  });
+
+  return res
+    .status(200)
+    .json(new apiResponse(200, comment, "Comment added successfully"));
+});
+
+export { getVideoComment, addComment };
