@@ -4,6 +4,13 @@ import {
   loginUser,
   logoutUser,
   refreshaccessToken,
+  chageCurrentPassword,
+  getCurrentUser,
+  updateAccountDetails,
+  updateUserAvatar,
+  updateUserCoverImage,
+  userChannelProfile,
+  getWatchHistory,
 } from "../controllers/user.controller.js";
 import { upload } from "../middlewares/multer.middleware.js";
 import { verifyJwt } from "../middlewares/auth.middleware.js";
@@ -19,9 +26,18 @@ router.route("/register").post(
 );
 
 router.route("/login").post(loginUser);
-
-//Secure route
 router.route("/logout").post(verifyJwt, logoutUser);
 router.route("/refresh-token").post(refreshaccessToken);
+router.route("/change-password").post(verifyJwt, chageCurrentPassword);
+router.route("/current-user").get(getCurrentUser);
+router.route("/update-account").patch(verifyJwt, updateAccountDetails);
+router
+  .route("/avatar")
+  .patch(verifyJwt, upload.single("avatar"), updateUserAvatar);
+router
+  .route("/coverImage")
+  .patch(verifyJwt, upload.single("coverImage"), updateUserCoverImage);
+router.route("/c/:username").get(verifyJwt, userChannelProfile);
+router.route("/history").get(verifyJwt, getWatchHistory);
 
 export default router;
