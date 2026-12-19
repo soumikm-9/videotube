@@ -103,4 +103,33 @@ const addComment = asyncHandler(async (req, res) => {
     .json(new apiResponse(200, comment, "Comment added successfully"));
 });
 
-export { getVideoComment, addComment };
+const editComment = asyncHandler(async (req, res) => {
+  const { commentId } = req.params;
+  const { content } = req.body;
+
+  if (!mongoose.isValidObjectId(commentId)) {
+    throw new apiError(400, "Invalid comment id");
+  }
+
+  if (!content || content.trim() === "") {
+    throw new apiError(400, "Comment is required");
+  }
+
+  const comment = await Comment.findById(commentId);
+  if (!comment) {
+    throw new apiError(404, "Comment not found");
+  }
+
+  if (comment.owner?.toString() !== req.user?._id?.toString()) {
+    throw new apiError(403, "You are not authorized to update this comment");
+  }
+
+  comment.content = content.trim();
+  await comment.save();
+
+  return res
+    .status(200)
+    .json(new apiResponse(200, comment, "Comment updated successfully"));
+});
+
+export { getVideoComment, addComment, editComment };
