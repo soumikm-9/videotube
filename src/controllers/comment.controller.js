@@ -22,7 +22,7 @@ const getVideoComment = asyncHandler(async (req, res) => {
   const commentAggregate = Comment.aggregate([
     {
       $match: {
-        video: mongoose.Types.ObjectId(videoId),
+        video: new mongoose.Types.ObjectId(videoId),
       },
     },
     {
@@ -44,11 +44,11 @@ const getVideoComment = asyncHandler(async (req, res) => {
     },
     {
       $addFields: {
-        likeCount: { $size: "$likes" },
+        likesCount: { $size: "$likes" },
         owner: { $first: "$owner" },
         isLiked: {
           $cond: {
-            $if: { $in: [req.user?._id, "$likes.likedBy"] },
+            if: { $in: [req.user?._id, "$likes.likedBy"] },
             then: true,
             else: false,
           },
@@ -83,7 +83,7 @@ const addComment = asyncHandler(async (req, res) => {
     throw new apiError(400, "Invalid video id");
   }
 
-  if (!(content || content.trim() === "")) {
+  if (!content || content.trim() === "") {
     throw new apiError(400, "Comment is required");
   }
 
